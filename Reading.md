@@ -1,2 +1,2 @@
-1. https://en.wikipedia.org/wiki/ISAM
-2. http://wwwiti.cs.uni-magdeburg.de/iti_db/publikationen/ps/auto/Pinnecke+BCS17.pdf
+1. https://israelg99.github.io/2017-06-07-Introduction-to-Database-Storage-Engines/
+2. https://blog.yugabyte.com/a-busy-developers-guide-to-database-storage-engines-the-basics/
