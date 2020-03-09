@@ -6,7 +6,9 @@
 4. Log file can be trimmed during periods of inactivity?
 
 ### Startup recovery
-1. Verify the checksum and the format of each entry. If an entry is corrupted, can it be anything but the last one?
+1. Verify the checksum and the format of each entry.
+If an entry is corrupted, can it be anything but the last one?
+Can there be more than one?
 2. The corrupted entries from the log can be discarded as the corresponding write to the live data file had not yet happened.
 2. For each valid entry from the log, locate, verify and repair this piece of data in the DB file.
 
