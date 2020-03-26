@@ -14,3 +14,5 @@ Crawling queries:
 
 Search queries:
 1. SELECT `uID` FROM `Postings` MATCH WHERE EXISTS tid1 AND tid2 AND ... AND tidN ORDER BY total distance between all tokens
+|
+|
