@@ -5,7 +5,7 @@ Tokens:
    { *tID -> Token text }
 
 Postings:   
-   _ For each token, a list of URLs where it occurs with some attributes (location on the page etc.)_
+   _For each token, a list of URLs where it occurs with some attributes (location on the page etc.)_    
    { *tID -> [{*uID | token_location}, ...] }
 
 Crawling queries:
