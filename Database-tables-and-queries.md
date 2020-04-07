@@ -1,12 +1,12 @@
 URLs:    
-   { *uID -> URL text }
+   `{ *uID -> URL text }`
 
-Tokens:
-   { *tID -> Token text }
+Tokens:    
+   `{ *tID -> Token text }`
 
 Postings (reverse index):
    _For each token, a list of URLs where it occurs with some attributes (location on the page etc.)_    
-   { *tID -> [{*uID | token_location}, ...] }
+   `{ *tID -> [{*uID | token_location}, ...] }`
 
 Crawling queries:
 1. INSERT into `URLs` IF UNIQUE `uID`
