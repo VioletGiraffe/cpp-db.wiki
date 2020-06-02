@@ -9,11 +9,11 @@ Postings (reverse index):
    `{ *tID -> [{*uID | token_location}, ...] }`
 
 Crawling queries:
-1. INSERT into `URLs` IF UNIQUE `uID`
-2. INSERT into `Tokens` IF UNIQUE `tID`
-3. UPDATE `Postings` by adding ARRAY of `{*uID | token_location}` items to the existing array for the specified *tID, INSERT if doesn't exist yet
-4. DELETE from `Postings` WHERE `*uID` MATCHES _(the only query that requires an index on `*uID`)_
+1. _INSERT_ into `URLs` IF UNIQUE `uID`
+2. _INSERT_ into `Tokens` IF UNIQUE `tID`
+3. _UPDATE_ `Postings` by adding ARRAY of `{*uID | token_location}` items to the existing array for the specified `*tID`, _INSERT_ if doesn't exist yet
+4. _DELETE_ from `Postings` WHERE `*uID` MATCHES _(the only query that requires an index on `*uID`)_
 
 Search queries:
-1. SELECT `uID` FROM `Postings` MATCH WHERE EXISTS tid1 AND tid2 AND ... AND tidN ORDER BY total distance between all tokens
+1. _SELECT_ `uID` FROM `Postings` MATCH WHERE EXISTS tid1 AND tid2 AND ... AND tidN ORDER BY total distance between all tokens
 |
