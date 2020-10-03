@@ -1,6 +1,6 @@
 ### Normal operation
 1. The log file is cleared upon successful verification on DBMS startup.
-2. Any operation against the database is first logged in the append mode, followed by checksum and the size of this entry (the operation itself + checksum + size). The checksum is over the whole log entry.
+2. Any operation against the database is first logged in append mode, followed by checksum and the size of this entry (the operation itself + checksum + size). The checksum is over the whole log entry.
 3. Upon successful write to the log, the same operation is performed on the storage.
 4. When that completes, the log entry is marked as successful. **Reserve a single bit in the size field?**
 5. Log file can be trimmed during periods of inactivity or cleared altogether after each successful operation. **How many log entries there need be at the same time is determined by how many operations the storage can perform in parallel?**
