@@ -1,7 +1,7 @@
 ## General concepts
 * The index is in RAM and only serialized/deserialized on startup and graceful exit. This is fine because index can always be reconstructed by scanning the main data storage file.
 * **Every record must have a unique primary key field.**
-* **Every record must have a tombstone field** (and it must not be the primary key).
+* **Every record must have a tombstone field** (and it must not be the primary key which identifies the record).
 * Data is never modified or removed in-place on the disk - all items are persistent. New data is always appended to the end of the storage file. Whether it is insertion of the new item or update of an existing one ultimately makes no difference.
 * Deleted data is marked by writing an item with the tombstone field set to the tombstone value. This places restrictions on the tombstone field - it cannot be the primary key field. Otherwise it would be impossible to identify which actual record was modified (deleted or updated).
 * The existence of an item can be tested by querying the index.
