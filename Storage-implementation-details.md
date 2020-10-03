@@ -1,4 +1,4 @@
-## Main concepts
+## General concepts
 * The index is in RAM and only serialized/deserialized on startup and graceful exit. This is fine because index can always be reconstructed by scanning the main data storage file.
 * **Every record must have a unique primary key field.**
 * **Every record must have a tombstone field** (and it must not be the primary key).
