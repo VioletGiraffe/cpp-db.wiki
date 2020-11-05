@@ -2,7 +2,7 @@
 1. The log file is cleared upon successful verification on DBMS startup.
 2. Any operation against the database is first logged in append mode, followed by the size of this entry (the operation itself + checksum + size) and the checksum. The checksum is over the whole log entry. See _WAL storage format_ below.
 3. Upon successful write to the log, the same operation is performed on the storage.
-4. When that completes, the log entry is marked as successful. **Reserve a single bit in the size field?**
+4. When that completes, the log entry is marked as successful. **Reserve a single bit in the hash field?**
 5. Log file can be trimmed during periods of inactivity or cleared altogether after each successful operation. **How many log entries there need be at the same time is determined by how many operations the storage can perform in parallel?**
 
 ### Startup recovery
@@ -19,6 +19,6 @@ Can there be more than one? _Yes, if the storage is multi-threaded?_
 |---|---|
 | +0 | Operation (serialized)  |
 | +Variable - sizeof(operation) | Size of the whole entry (operation + size + checksum = sizeof(op) + 4 + 4) |
-| +4 | Checksum of the whole entry |
+| +4 | Checksum of the whole entry - high bit indicates whether or not the OP has been finished successfully |
 
 
