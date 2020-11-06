@@ -8,8 +8,8 @@ Specific writing process and format:
 2.1. First, the special placeholder size value is written (e. g. `0xFFFFDEAD`).
 2.2. Followed by the unique ID of this operation.
 2.3. Followed by the actual operation data (var. length).
-2.4. Now the data size is known and it's written over the placeholder. This is the size of the whole entry (the operation itself + checksum + size) - see _WAL storage format_ below.
-2.5. The checksum is written. It's calculated over the whole log entry - including the size of the entry. One bit in the checksum is reserved for marking successful operation completion.
+2.4. Now the data size is known and it's written over the placeholder. This is the size of the whole entry (the operation itself + checksum + size + ID) - see _WAL storage format_ below.
+2.5. The checksum is written. It's calculated over the whole log entry - including the size of the entry and op ID. One bit in the checksum is reserved for marking successful operation completion.
 2.6. The file lock is released.
 3. Upon successful write to the log, the same operation is performed on the storage.
 4. When DBMS completes the operation, the log entry is marked as successful using the low bit in the checksum value - the checksum is overwritten in-place. This operation acquires the file lock.
@@ -33,9 +33,9 @@ Thus:
 
 |  Offset  | Data  |
 |---|---|
-| +0 | Unique Operation ID  |
-| +4 | Operation (serialized)  |
-| +Variable - sizeof(operation) | Size of the whole entry (operation + size + checksum = sizeof(op) + 4 + 4) |
-| +4 | Checksum of the whole entry - high bit indicates whether or not the OP has been finished successfully |
+| +0 | Size of the whole entry (operation + size + ID + checksum = sizeof(op) + 4 + 4 + 4) |
+| +4 | Unique Operation ID  |
+| +8 | Operation (serialized)  |
+| +Variable - sizeof(operation) | Checksum of the whole entry - low bit indicates whether or not the OP has been finished successfully |
 
 
