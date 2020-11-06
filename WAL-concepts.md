@@ -24,8 +24,8 @@ If an entry is corrupted, can there be more than one? _Because of the lock - not
 Thus: 
 1.1. Read the size of the entry.
 1.2. If it's `0xFFFFDEAD` - abort, this entry was being written when the system crashed.
-1.3. Read the entry itself. _If the read doesn't succeed - abort?_
-1.4. Read the checksum. If the read fails or the checksum doesn't match - abort. The corrupted entry can be discarded as the corresponding write to the live data file had not yet happened, and only the last written op ("head" of the log) can be corrupted in this way.
+1.3. Read the entry itself. _If the read doesn't succeed - abort? - **No, check for more entries using the size value for skipping invalid entry.**_
+1.4. Read the checksum. If the read fails or the checksum doesn't match - the corrupted entry can be discarded as the corresponding write to the live data file had not yet happened, and only the last written op ("head" of the log) can be corrupted in this way. Use the entry size to skip this item and check for more. _There should never be any more?_
 1.5. Check the operation success marker. If it's set - move on. If it's not set, repair the storage (e. g. by replaying the operation).
 
 
