@@ -1,17 +1,32 @@
 ### Normal operation
 1. The log file is cleared upon successful verification on DBMS startup.
-2. Writing can only be done by a single thread?
-3. Any operation against the database is first logged in append mode, followed by the size of this entry (the operation itself + checksum + size) and the checksum. The checksum is over the whole log entry. See _WAL storage format_ below.
-4. Upon successful write to the log, the same operation is performed on the storage.
-5. When that completes, the log entry is marked as successful. **Reserve a single bit in the hash field?**
-6. Log file can be trimmed during periods of inactivity or cleared altogether after each successful operation. **How many log entries there need be at the same time is determined by how many operations the storage can perform in parallel?**
+2. Any operation against the database is first logged in append mode.
+2. Writing can only be done by a single thread. _What are the implications?_
+The size is of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
+Specific writing process and format:
+2.0. The file lock is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
+2.1. First, the special placeholder size value is written (e. g. `0xFFFFDEAD`).
+2.2. Followed by the unique ID of this operation.
+2.3. Followed by the actual operation data (var. length).
+2.4. Now the data size is known and it's written over the placeholder. This is the size of the whole entry (the operation itself + checksum + size) - see _WAL storage format_ below.
+2.5. The checksum is written. It's calculated over the whole log entry - including the size of the entry. One bit in the checksum is reserved for marking successful operation completion.
+2.6. The file lock is released.
+3. Upon successful write to the log, the same operation is performed on the storage.
+4. When DBMS completes the operation, the log entry is marked as successful using the low bit in the checksum value - the checksum is overwritten in-place. This operation acquires the file lock.
+**Note:** The operation that just completed may not be the one that's currently the last (the "head" of the log). If the DBMS is asynchronous, the operations may be completed out of order.
+This implies that the map of in-progress operation IDs and offsets to their hash value locations (along with the value itself) must be kept. Once the operation succeeds and marking it as such in the log file also succeeds, it may be removed from the pending ops cache.
+5. Log file can be trimmed during periods of inactivity or cleared altogether when it contains no pending operations. **How many log entries there need be at the same time is determined by how many operations the storage can perform in parallel?**
 
 ### Startup recovery
-1. Verify the checksum and the format of each entry. The entries should be iterated backwards (since the size is in the end).
-If an entry is corrupted, can it be anything but the last one? _Yes, if the storage is multi-threaded?_
-Can there be more than one? _Yes, if the storage is multi-threaded?_
-2. The corrupted entries from the log can be discarded as the corresponding write to the live data file had not yet happened.
-3. For each valid entry from the log that was not confirmed (committed), repair the storage (e. g. by replaying the operation).
+0. Make sure no one else is using the log file?
+1. Verify the checksum and the format of each entry.
+If an entry is corrupted, can there be more than one? _Because of the lock - not sensibly. Only if the log storage has been corrupted by some other means than the normal operation of this software. In other words, a regular system crash could only leave one operation in a corrupted state._
+Thus: 
+1.1. Read the size of the entry.
+1.2. If it's `0xFFFFDEAD` - abort, this entry was being written when the system crashed.
+1.3. Read the entry itself. _If the read doesn't succeed - abort?_
+1.4. Read the checksum. If the read fails or the checksum doesn't match - abort. The corrupted entry can be discarded as the corresponding write to the live data file had not yet happened, and only the last written op ("head" of the log) can be corrupted in this way.
+1.5. Check the operation success marker. If it's set - move on. If it's not set, repair the storage (e. g. by replaying the operation).
 
 
 ### WAL storage format
