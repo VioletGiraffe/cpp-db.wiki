@@ -6,7 +6,7 @@ Tokens:
 
 Postings (reverse index):
    _For each token, a list of URLs where it occurs with some attributes (location on the page etc.)_    
-   `{ *tID -> [{*uID | token_location}, ...] }`
+   `{ *tID -> [{*uID | [token_location_1, token_location_2, ...]}, ...] }`
 
 Also, two global single-integer counters are needed for normalizing the relevancy metrics:
 * `Total number of documents indexed`
