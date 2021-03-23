@@ -1,12 +1,16 @@
 URLs:    
-   `{ *uID -> URL text }`
+   `{ *uID -> URL text | Number of tokens in this document }`
 
 Tokens:    
-   `{ *tID -> Token text }`
+   `{ *tID -> Token text | Total number of token encounters }`
 
 Postings (reverse index):
    _For each token, a list of URLs where it occurs with some attributes (location on the page etc.)_    
    `{ *tID -> [{*uID | token_location}, ...] }`
+
+Also, two global single-integer counters are needed for normalizing the relevancy metrics:
+* `Total number of documents indexed`
+* `Total number of tokens in all documents indexed`
 
 Crawling queries:
 1. _INSERT_ into `URLs` IF UNIQUE `uID`
