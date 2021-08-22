@@ -2,7 +2,7 @@
 1. The log file is cleared upon successful verification on DBMS startup.
 1. Any operation against the database is first logged in append mode.
 1. Writing can only be done by a single thread. _What are the implications?_
-The size is of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
+The size of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
 Specific writing process and format:
     1. The file lock is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
     1. First, the special placeholder size value is written (e. g. `0xFFFFDEAD`).
