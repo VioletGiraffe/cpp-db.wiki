@@ -5,7 +5,7 @@
 The size of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
 Specific writing process and format:
     1. The file lock is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
-    1. First, the special placeholder size value is written (e. g. `0xFFFFDEAD`).
+    1. First, the special placeholder size value is written (e. g. `0xDEADF00D`).
     1. Followed by the unique ID of this operation.
     1. Followed by the actual operation data (var. length).
     1. Now the data size is known and it's written over the placeholder. This is the size of the whole entry (the operation itself + checksum + size + ID) - see _WAL storage format_ below.
