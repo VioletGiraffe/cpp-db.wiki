@@ -38,6 +38,7 @@ Thus:
 | +8 | Operation (serialized)  |
 | +Variable - sizeof(operation) | Checksum of the whole entry - low bit indicates whether or not the OP has been finished successfully |
 
-
+     
+      
 (*) The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
 
