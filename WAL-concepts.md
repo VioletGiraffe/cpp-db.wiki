@@ -4,7 +4,7 @@
 1. Writing can only be done by a single thread. _What are the implications?_
 The size of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
 Specific writing process and format:
-    1. The file lock is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
+    1. The file lock(*) is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
     1. First, the special placeholder size value is written (e. g. `0xDEADF00D`).
     1. Followed by the unique ID of this operation.
     1. Followed by the actual operation data (var. length).
@@ -38,4 +38,5 @@ Thus:
 | +8 | Operation (serialized)  |
 | +Variable - sizeof(operation) | Checksum of the whole entry - low bit indicates whether or not the OP has been finished successfully |
 
+* The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
 
