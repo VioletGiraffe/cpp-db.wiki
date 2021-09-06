@@ -1,6 +1,6 @@
 ### Main ideas
 * Access to the WAL is single-threaded (enforced by a mutex, if needed).
-* Operating are written to the end of the log (its "head") as they are created. Then they are asynchronously updated as they are completed by the DBMS (either successfully or otherwise). A marker of operation being pending completion / successful / failed is required. 
+* Operations are written to the end of the log (its "head") as they are created. Then they are asynchronously updated as they are completed by the DBMS (either successfully or otherwise). A marker of operation being pending completion / successful / failed is required. 
 * Thus, at most one operation - the one at the head - can be written in a corrupted state. But more than one can be pending completion.
 * The log grows from 0 size up. Its head - the most recent operation - is always the last one.
 * Operations need an ID so that they can later be referenced and marked completed. But there is no use in having IDs in the log file, they are runtime implementation detail.
