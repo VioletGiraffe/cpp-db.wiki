@@ -50,3 +50,7 @@ Thus:
       
 (*) The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
 
+
+### Problems
+1. What if an operation is being written to the log (i. e. the lock is held), and DBMS asynchronously completes a previously pending operation? If the system crashes at this moment, a completed operation (either successfully or unsuccessfully) will still be logged as pending.
+
