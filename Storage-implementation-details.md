@@ -19,13 +19,11 @@ Stages:
 2 and 3 are mutually independent; 4 depends on 2 and 3; 2 and 3 depend on 1.
 
 ## Read
-Stages:
-1. Write to WAL.
-2. Lookup the record's location in the index.
-3. Lookup the value at this location in the storage.
-4. Mark the operation in WAL as successful.
+### No WAL entry necessary since it's a non-modifying operation. Multiple reads can execute in parallel!
 
-3 depends on 2, 4 depends on 3. 2 depends on 1?
+Stages:
+1. Lookup the record's location in the index.
+2. Lookup the value at this location in the storage.
 
 ## Update
 ### Without "Insert if not present"
