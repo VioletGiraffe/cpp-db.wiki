@@ -12,7 +12,7 @@
 ## Create
 Stages:
 1. Write to WAL.
-2. Write the new record to storage (and flush).
+2. Write the new record to storage.
 3. Update the index.
 4. Mark the operation in WAL as successful.
 
