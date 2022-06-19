@@ -7,10 +7,12 @@
 * The existence of an item can be tested by querying the index.
 * The index is not persistent, it is updated on-the-fly to reflect the true current state of the storage. When an item is updated the index only points to the new (most recent) value, and when it is deleted from the database it is deleted from the index.
 
+* **Any write to disk is flushed right away!**
+
 ## Create
 Stages:
 1. Write to WAL.
-2. Write the new record to storage.
+2. Write the new record to storage (and flush).
 3. Update the index.
 4. Mark the operation in WAL as successful.
 
