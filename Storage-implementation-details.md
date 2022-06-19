@@ -1,5 +1,5 @@
 ## General concepts
-* The index is in RAM and only serialized/deserialized on startup and graceful exit. This is fine because index can always be reconstructed by scanning the main data storage file.
+* The index is in RAM and only serialized/deserialized on startup and graceful exit. This is fine because index can always be reconstructed by scanning the main data storage file (until it gets too large - then an index storage mechanism can be devised, but the important thing is that the index is always recoverable as long as the data is consistent).
 * **Every record must have a unique primary key field.**
 * **Every record must have a tombstone field** (and it must not be the primary key which identifies the record).
 * Data is never modified or removed in-place on the disk - all items are persistent. New data is always appended to the end of the storage file. Whether it is insertion of the new item or update of an existing one ultimately makes no difference.
