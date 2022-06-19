@@ -16,7 +16,7 @@ Stages:
 3. Update the index.
 4. Mark the operation in WAL as successful.
 
-2 and 3 are independent; 4 depends on 1-3. (2 + 3) depends on 1?
+2 and 3 are mutually independent; 4 depends on 2 and 3; 2 and 3 depend on 1.
 
 ## Read
 Stages:
