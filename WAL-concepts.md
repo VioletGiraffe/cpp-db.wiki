@@ -1,7 +1,9 @@
 ### Main ideas
 * Access to the WAL is single-threaded (enforced by a mutex, if needed).
-* Operations are written to the end of the log (its "head") as they are created. Then they are asynchronously updated as they are completed by the DBMS (either successfully or otherwise). A marker of operation being pending completion / successful / failed is required. 
-* Thus, at most one operation - the one at the head - can be written in a corrupted state. But more than one can be pending completion.
+* Operations are written to the end of the log (its "head") as they are created. Then they are updated as they are completed by the DBMS (either successfully or otherwise). A marker of operation being pending completion / successful / failed is required.    
+**The log can be flushed asynchronously**. This creates possibility for double commit during post-crash REDO, but this possibility always exists with REDO and must be handled correctly.
+**Note:** ABA problem during REDO when determining whether the operation against the storage has completed or not?
+* Thus, at most one operation - the one at the head - can be written to the WAL in a corrupted state. But more than one can be pending completion if the storage supports async requests.
 * The log grows from 0 size up. Its head - the most recent operation - is always the last one.
 * Operations need an ID so that they can later be referenced and marked completed. But there is no use in having IDs in the log file, they are runtime implementation detail.
 * Well-formed log items shouldn't require their size to be stored explicitly in order to read them. It's possible to read the entire log sequentially. But if the last operation at the end of the file - the head - is corrupted, there needs to be a way to detect that. Use a tombstone that will double as the pending completion / success / failure marker?
