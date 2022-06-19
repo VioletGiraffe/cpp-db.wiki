@@ -25,24 +25,23 @@ Stages:
 1. Lookup the record's location in the index.
 2. Lookup the value at this location in the storage.
 
-## Update
-### Without "Insert if not present"
+## Delete
 Stages:
-1. Write to WAL.
-2. Lookup the record's location in the index. If it doesn't exist, go to 6. **Or raise an error**?
+1. Lookup the record's location in the index. If it doesn't exist, abort and report an error.
+2. Write to WAL.
+3. Locate the record in the storage and write tombstone value.
+4. Remove the entry from index.
+6. Mark the operation in WAL as successful.
+
+3 and 4 can be done in parallel, all the other operations depend on the previous one.
+
+## Update
+Stages:
+1. Lookup the record's location in the index. If it doesn't exist, and insert if not present == false, go to 6 and report an error.
+2. Write to WAL.
 3. Delete this record (see **Delete**).
 4. Update the index with the actual location of the new data.
 5. Write the new data to the storage.
 6. Mark the operation in WAL as successful.
 
 4 and 5 may be concurrent? All the other stages depend on the previous one linearly.
-
-### With "Insert if not present"
-1. Write to WAL.
-2. Lookup the record's location in the index. If it doesn't exist, go to 6. **Or raise an error**?
-3. Delete this record (see **Delete**).
-4. Update the index with the actual location of the new data.
-5. Write the new data to the storage.
-6. Mark the operation in WAL as successful.
-
-## Delete
