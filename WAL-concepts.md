@@ -8,6 +8,7 @@
 * The log grows from 0 size up. Its head - the most recent operation - is always the last one.
 * Operations need an ID so that they can later be referenced and marked completed. But there is no use in having IDs in the log file, they are runtime implementation detail.
 * Well-formed log items shouldn't require their size to be stored explicitly in order to read them. It's possible to read the entire log sequentially. But if the last operation at the end of the file - the head - is corrupted, there needs to be a way to detect that. Use a tombstone that will double as the pending completion / success / failure marker?
+* There is no need to store the whole log, just the pending operations. But it can be useful for debugging.
 
 ### Normal operation
 1. The log file is cleared upon successful verification on DBMS startup.
