@@ -19,7 +19,8 @@ Stages:
 2 and 3 are mutually independent; 4 depends on 2 and 3; 2 and 3 depend on 1.
 
 ## Read
-### No WAL entry necessary since it's a non-modifying operation. Multiple reads can execute in parallel!
+
+No WAL entry necessary since it's a non-modifying operation. Multiple reads can execute in parallel! But have to wait for writes.
 
 Stages:
 1. Lookup the record's location in the index.
@@ -45,3 +46,10 @@ Stages:
 6. Mark the operation in WAL as successful.
 
 4 and 5 may be concurrent? All the other stages depend on the previous one linearly.
+
+### Further development ideas
+
+* Not writing tombstone values can achieve MVCC, then a separate structure has to track deleted values.
+* Storage file can be split into blocks with metadata. Does that simplify anything?
+  * Info about deleted and stale (updated records). Garbage collection could be multi-threaded.
+  * Locking can be at the block level instead of the whole storage. But this doesn't necessarily require any metadata to be present in the storage itself.
