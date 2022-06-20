@@ -1,4 +1,5 @@
 ### Main ideas
+* Read operation does not require a log entry since it's non-modifying.
 * Access to the WAL is single-threaded (enforced by a mutex, if needed).
 * Operations are written to the end of the log (its "head") as they are created. Then they are updated as they are completed by the DBMS (either successfully or otherwise). A marker of operation being pending completion / successful / failed is required.    
 **The log can be flushed asynchronously**. This creates possibility for double commit during post-crash REDO, but this possibility always exists with REDO and must be handled correctly.
