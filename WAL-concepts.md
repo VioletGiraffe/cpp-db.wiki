@@ -15,13 +15,14 @@
 1. Any operation against the database is first logged in append mode.
 1. Writing can only be done by a single thread. _What are the implications?_
 The size of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
-Specific writing process and format:
-    1. The file lock(*) is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
-    1. First, the special placeholder size value is written (e. g. `0xDEADF00D`).
-    1. Followed by the unique ID of this operation.
+Data for the new log entry is composed in memory and then written by a single command to the disk (and flushed). 
+    1. Space for the size of the entry is reserved (4 bytes).
+    1. Write the unique ID of this operation.
     1. Followed by the actual operation data (var. length).
-    1. Now the data size is known and it's written over the placeholder. This is the size of the whole entry (the operation itself + checksum + size + ID) - see _WAL storage format_ below.
+    1. Now the data size is known and it's written over the placeholder in the buffer. This is the size of the whole entry (the operation itself + checksum + size + ID) - see _WAL storage format_ below.
     1. The checksum is written. It's calculated over the whole log entry - including the size of the entry and op ID. One bit in the checksum is reserved for marking successful operation completion.
+    1. The file lock(*) is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
+    1. The buffer is written to WAL and flushed.
     1. The file lock is released.
 1. Upon successful write to the log, the same operation is performed on the storage.
 1. When DBMS completes the operation, the log entry is marked as successful using the low bit in the checksum value - the checksum is overwritten in-place. This operation acquires the file lock.
