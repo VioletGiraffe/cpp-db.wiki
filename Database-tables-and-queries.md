@@ -13,9 +13,9 @@ Also, two global single-integer counters are needed for normalizing the relevanc
 * `Total number of tokens in all documents indexed`
 
 Crawling queries:
-1. _INSERT_ into `URLs` IF UNIQUE `uID` (increment the document counter)
+1. _INSERT_ into `URLs` IF UNIQUE `uID` (increment the global document counter)
 2. _INSERT_ into `Tokens` IF UNIQUE `tID` 
-3. _UPDATE_ `Postings` by adding ARRAY of `{*uID | token_location}` items to the existing array for the specified `*tID`, _INSERT_ if doesn't exist yet (increment the token counter)
+3. _UPDATE_ `Postings` by adding ARRAY of `{*uID | token_location}` items to the existing array for the specified `*tID`, _INSERT_ if doesn't exist yet (increment the global token counter)
 4. _DELETE_ from `Postings` WHERE `*uID` MATCHES _(the only query that requires an index on `*uID`)_ (update the the document counter and token counter)
 
 Search queries:
