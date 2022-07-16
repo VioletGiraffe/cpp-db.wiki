@@ -18,8 +18,8 @@ Crawling queries:
 3. _UPDATE_ `Postings` by adding ARRAY of `{*uID | token_location}` items to the existing array for the specified `*tID`, _INSERT_ if doesn't exist yet (increment the global token counter)
 4. _DELETE_ from `Postings` WHERE `*uID` MATCHES _(the only query that requires an index on `*uID`)_ (update the the document counter and token counter)
 
-Search queries:
-1.1 For each token in the search query: _SELECT_ `tID` FROM `Tokens` MATCH WHERE `Token text` == `tID token test`
-Requires index by token text!
-1.2 _SELECT_ `uID` FROM `Postings` MATCH WHERE EXISTS tid1 AND tid2 AND ... AND tidN ORDER BY total distance between all tokens
+Search queries:    
+1.1 For each token in the search query: _SELECT_ `tID` FROM `Tokens` MATCH WHERE `Token text` == `tID token test`    
+Requires index by token text!    
+1.2 _SELECT_ `uID` FROM `Postings` MATCH WHERE EXISTS tid1 AND tid2 AND ... AND tidN ORDER BY total distance between all tokens    
 Requires index for `tID`.
