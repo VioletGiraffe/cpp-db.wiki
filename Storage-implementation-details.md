@@ -76,3 +76,4 @@ Stages:
 * Storage file can be split into blocks with metadata. Does that simplify anything?
   * Info about deleted and stale (updated records). Garbage collection could be multi-threaded.
   * Locking can be at the block level instead of the whole storage. But this doesn't necessarily require any metadata to be present in the storage itself.
+  * Write batching. How it affects the WAL? Can reads return pending data from the write buffer? And should they?
