@@ -77,3 +77,7 @@ Stages:
   * Info about deleted and stale (updated records). Garbage collection could be multi-threaded.
   * Locking can be at the block level instead of the whole storage. But this doesn't necessarily require any metadata to be present in the storage itself.
   * Write batching. How it affects the WAL? Can reads return pending data from the write buffer? And should they?
+
+## Error handling
+For a database, dealing with I/O errors has a single correct answer. Crash and then run recovery from scratch. If the I/O system has returned an error, there is no longer any way to know what the state of that is. See: [fsync-gate](https://danluu.com/fsyncgate/). The only way to recover is to stop, reload everything (apply the WAL, run recovery, etc) and get back into a stable state. SIGBUS isn’t my cup of tea with regards to handling this, but error handling for I/O error isn’t actually something that you do, so just restarting the process ends up more acceptable than you might initially think.
+Source: https://ravendb.net/articles/re-are-you-sure-you-want-to-use-mmap-in-your-database-management-system
