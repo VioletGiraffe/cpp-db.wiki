@@ -47,18 +47,6 @@ Stages:
 
 4 and 5 may be concurrent? All the other stages depend on the previous one linearly.
 
-## Update (full)
-Updates the whole record (optionally, inserting a new one if it doesn't exist).
-Stages:
-1. Lookup the record's location in the index. If it doesn't exist, and insert if not present == false, go to 6 and report an error.
-2. Write to WAL.
-3. Delete this record (see **Delete**).
-4. Update the index with the actual location of the new data.
-5. Write the new data to the storage.
-6. Mark the operation in WAL as successful.
-
-4 and 5 may be concurrent? All the other stages depend on the previous one linearly.
-
 ## Append to array
 For a record with array, specifies only the new content to be appended to the array, since duplicating the complete data is wasteful.
 Stages:
