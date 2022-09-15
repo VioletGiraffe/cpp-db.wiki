@@ -1,5 +1,5 @@
 URLs:    
-   `{ *uID -> URL text | Number of tokens in this document }`
+   `{ *uID -> URL text | *Last fetch date | Number of tokens in this document }`
 
 Tokens:    
    `{ *tID -> Token text | Total number of token encounters }`
