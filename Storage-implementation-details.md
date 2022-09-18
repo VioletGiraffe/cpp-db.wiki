@@ -8,6 +8,13 @@
 * The index is not persistent, it is updated on-the-fly to reflect the true current state of the storage. When an item is updated the index only points to the new (most recent) value, and when it is deleted from the database it is deleted from the index.
 
 * **Any write to disk is flushed right away!**
+* WAL: only writes (append / update / delete) need to go through WAL. Only one write operation is in flight at any given moment.
+
+Consequences:
+1. Write operations against the storage are executed one by one, i. e. at most one is ever in progress.
+1. Hence, write batching is not available - severe inefficiency, and horrible write amplification for SSDs.
+
+At the same time, since new data is always appended to end of the storage block, write batching is very natural, but then WAL needs to have a number of pending write operations.
 
 ## Create
 Stages:
