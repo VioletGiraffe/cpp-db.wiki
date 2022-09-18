@@ -65,6 +65,10 @@ Stages:
 
 3 and 4 may be concurrent? All the other stages depend on the previous one linearly.
 
+**COMPLICATIONS**: an array becomes sparse - scattered across the storage. The index needs to track all the parts.<br>
+Updating the array (replacing old contents with new contents) requires scrubbing all the old chunks.<br>
+It might be prudent to support differential update (only the chunks that changed), but this requires knowing (fetching?) all the current contents to build the diff. It also requires the index to not only know the list of chunks the array is scattered across, but which data is in which chunk. Not feasible?
+
 ### Further development ideas
 
 * Not writing tombstone values can achieve MVCC.
