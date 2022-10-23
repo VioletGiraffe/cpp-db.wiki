@@ -10,6 +10,8 @@
 * Well-formed log items shouldn't require their size to be stored explicitly in order to read them. It's possible to read the entire log sequentially. But if the last operation at the end of the file - the head - is corrupted, there needs to be a way to detect that. Use a tombstone that will double as the pending completion / success / failure marker?
 * There is no need to store the whole log, just the pending operations. But it can be useful for debugging.
 
+(*) The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
+
 ### Normal operation
 1. The log file is cleared upon successful verification on DBMS startup.
 1. Any operation against the database is first logged in append mode.
@@ -44,16 +46,12 @@ Thus:
 
 ### WAL storage format
 
-|  Offset  | Data  |
-|---|---|
-| +0 | Size of the whole entry (operation + size + ID + checksum = sizeof(op) + 4 + 4 + 4) |
-| +4 | Unique Operation ID  |
-| +8 | Operation (serialized)  |
-| +Variable - sizeof(operation) | Checksum of the whole entry - low bit indicates whether or not the OP has been finished successfully |
-
-     
-      
-(*) The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
+  |            Field                |           Size              |        Offset from start        |
+  |---------------------------------|-----------------------------|---------------------------------|
+  | Complete entry SIZE (inc. hash) | sizeof(EntrySizeType) bytes |                         0 bytes |
+  | Operation STATUS                |                     1 byte  | sizeof(EntrySizeType)     bytes |
+  | Serialized operation DATA       |         var. length         | sizeof(EntrySizeType) + 1 bytes |
+  | HASH of the whole entry data    |      sizeof(HashType) bytes | [SIZE] - sizeof(HashType) bytes |
 
 
 ### Problems
