@@ -47,8 +47,7 @@ This implies that the map of in-progress operation IDs and offsets to their hash
 If an entry is corrupted, can there be more than one? _Because of the lock - not sensibly. Only if the log storage has been corrupted by some other means than the normal operation of this software. In other words, a regular system crash could only leave one operation in a corrupted state._
 Thus: 
     1. Read the size of the entry.
-    1. If it's `0xDEADF00D` - abort, this entry was being written when the system crashed.
-    1. Read the entry itself. _If the read doesn't succeed - abort? - **No, check for more entries using the size value for skipping invalid entry.**_
+    1. Read the entry itself. _If the read doesn't succeed - abort? - **No, check for more entries using the size value for skipping invalid entries.**_
     1. Read the checksum. If the read fails or the checksum doesn't match - the corrupted entry can be discarded as the corresponding write to the live data file had not yet happened, and only the last written op ("head" of the log) can be corrupted in this way. Use the entry size to skip this item and check for more. _There should never be any more?_
     1. Check the operation success marker. If it's set - move on. If it's not set, repair the storage (e. g. by replaying the operation).
 
