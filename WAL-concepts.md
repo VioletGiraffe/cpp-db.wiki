@@ -12,6 +12,15 @@
 
 (*) The lock may be virtual. It's a way of denying parallel access, in a single-threaded environment the lock is not needed.
 
+### WAL storage format
+
+  |            Field                |           Size              |        Offset from start        |
+  |---------------------------------|-----------------------------|---------------------------------|
+  | Complete entry SIZE (inc. hash) | sizeof(EntrySizeType) bytes |                         0 bytes |
+  | Operation STATUS                |                     1 byte  | sizeof(EntrySizeType)     bytes |
+  | Serialized operation DATA       |         var. length         | sizeof(EntrySizeType) + 1 bytes |
+  | HASH of the whole entry data    |      sizeof(HashType) bytes | [SIZE] - sizeof(HashType) bytes |
+
 ### Normal operation
 1. The log file is cleared upon successful verification on DBMS startup.
 1. Any operation against the database is first logged in append mode.
@@ -42,16 +51,6 @@ Thus:
     1. Read the entry itself. _If the read doesn't succeed - abort? - **No, check for more entries using the size value for skipping invalid entry.**_
     1. Read the checksum. If the read fails or the checksum doesn't match - the corrupted entry can be discarded as the corresponding write to the live data file had not yet happened, and only the last written op ("head" of the log) can be corrupted in this way. Use the entry size to skip this item and check for more. _There should never be any more?_
     1. Check the operation success marker. If it's set - move on. If it's not set, repair the storage (e. g. by replaying the operation).
-
-
-### WAL storage format
-
-  |            Field                |           Size              |        Offset from start        |
-  |---------------------------------|-----------------------------|---------------------------------|
-  | Complete entry SIZE (inc. hash) | sizeof(EntrySizeType) bytes |                         0 bytes |
-  | Operation STATUS                |                     1 byte  | sizeof(EntrySizeType)     bytes |
-  | Serialized operation DATA       |         var. length         | sizeof(EntrySizeType) + 1 bytes |
-  | HASH of the whole entry data    |      sizeof(HashType) bytes | [SIZE] - sizeof(HashType) bytes |
 
 
 ### Problems
