@@ -27,16 +27,16 @@
 1. Writing can only be done by a single thread. _What are the implications?_
 The size of each entry is located before the actual serialized operation data (which has variable length) - this facilitates iterating the log file starting in the beginning.
 Data for the new log entry is composed in memory and then written by a single command to the disk (and flushed). 
-    1. Space for the size of the entry is reserved (4 bytes).
-    1. Write the unique ID of this operation.
+    1. Space for the size of the entry is reserved (4 bytes?).
+    1. Followed by the operation status.
     1. Followed by the actual operation data (var. length).
-    1. Now the data size is known and it's written over the placeholder in the buffer. This is the size of the whole entry (the operation itself + checksum + size + ID) - see _WAL storage format_ below.
-    1. The checksum is written. It's calculated over the whole log entry - including the size of the entry and op ID. One bit in the checksum is reserved for marking successful operation completion.
+    1. Now the data size is known and it's written over the placeholder in the buffer. This is the size of the whole entry (the operation itself + status + checksum + size) - see _WAL storage format_.
+    1. The checksum is written. It's calculated over the whole log entry - including the size of the entry. Status is set to PENDING.
     1. The file lock(*) is acquired. This ensures that no more than one operation may be in the process of being written at any time, which means that only the one last operation may be left garbled if there is a system failure.
     1. The buffer is written to WAL and flushed.
     1. The file lock is released.
 1. Upon successful write to the log, the same operation is performed on the storage.
-1. When DBMS completes the operation, the log entry is marked as successful using the low bit in the checksum value - the checksum is overwritten in-place. This operation acquires the file lock.
+1. When DBMS completes the operation, the log entry is marked as successful by overwriting the status byte in the record. This operation acquires the file lock.
 **Note:** The operation that just completed may not be the one that's currently the last (the "head" of the log). If the DBMS is asynchronous, the operations may be completed out of order.
 This implies that the map of in-progress operation IDs and offsets to their hash value locations (along with the value itself) must be kept. Once the operation succeeds and marking it as such in the log file also succeeds, it may be removed from the pending ops cache.
 1. Log file can be trimmed during periods of inactivity or cleared altogether when it contains no pending operations. **How many log entries there need be at the same time is determined by how many operations the storage can perform in parallel?**
