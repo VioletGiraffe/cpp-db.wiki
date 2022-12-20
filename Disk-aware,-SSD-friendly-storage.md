@@ -6,6 +6,22 @@ In practice, the DB block size should be equal to the FS cluster size, which sho
 ### Paged database storage
 The DB block, from now on called **page** to distinguish from the physical storage block, is the smallest unit of disk IO, but at the same time it's the largest atomic unit. Using smaller IO requests is both inefficient and problematic for post-crash recovery (because attempting to write a single byte will physically touch more than that, resulting in unexpected corruption of the surrounding data in case of a malfunction). Using larger units is not atomic which creates additional challenges for crash recovery.
 
+It is presumed that the hardware guarantees atomicity when writing exactly the block-sized amount of data.
+* TODO: Assert that DB page size is equal to the FS cluster size. If possible, also check the hardware block size.
 
+The storage file consists of a whole number of pages. Each page can be populated with data records (tuples) completely or partially.    
+Instead of referring to records by physical byte-level file offset, page number and offset within the page can be used.
 
+File offset = Page number * Page size + Record offset.
+
+* Example: 1 PiB storage, 4 KiB page. Number of bits to store PgN: 50 (petabyte) - 12 (4K) = 38. Number of bits to store PgO with byte-level addressing: 12 (50 bits total). With 4 byte alignment: 8 (1 byte), 46 bits total. Useful choice: 40 bits for PgN (up to 4 Petabytes) + 8 bits for PgO = 48 bits = 6 bytes total: 5 bytes for PgN, 1 byte for PgN.    
+* Max number of records in a page: 4096 / 4 = 1024, minus whatever metadata the page will have to store.
+
+Assuming 8 TiB worth of data = 2^31 pages, the required storage for indexing these pages with memory-efficient flat hash map roughly is 2^31 * (8 bytes per record ID + 6 bytes per record offset + 1 byte hash table overhead) = 30 GiB :'(    
+
+### Page cache
+Pages are loaded into a RAM cache as they are referenced. Referencing a record loads the whole page that contains that record.    
+It is possible to reduce the index to storing just the PgN, omitting the page offset. The required record can be found by linear scanning, but only if records are fixed size. If not, either a complete record address must be indexed (with PgO), or something like the slotted page has to be used, trading RAM space for disk space and facilitating linear search for variable length records.
+
+Assuming 8 TiB worth of data = 2^31 pages as above, storing just the PgN in the index requires 28 GiB :/
 
