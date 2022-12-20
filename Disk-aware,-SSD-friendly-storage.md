@@ -23,5 +23,9 @@ Assuming 8 TiB worth of data = 2^31 pages, the required storage for indexing the
 Pages are loaded into a RAM cache as they are referenced. Referencing a record loads the whole page that contains that record.    
 It is possible to reduce the index to storing just the PgN, omitting the page offset. The required record can be found by linear scanning, but only if records are fixed size. If not, either a complete record address must be indexed (with PgO), or something like the slotted page has to be used, trading RAM space for disk space and facilitating linear search for variable length records.
 
-Assuming 8 TiB worth of data = 2^31 pages as above, storing just the PgN in the index requires 28 GiB :/
+ * Assuming 8 TiB worth of data = 2^31 pages as above, storing just the PgN in the index requires 28 GiB :/ Might as well index complete record locations.
+ * But without any metdata inside the page it's impossible to tell where record boundaries are if their size is not fixed.
+ Hence, table of contents is required if the schema has var length fields.
 
+At 4 byte alignment and 4K page, 10 bits is required to store PgO.
+At 8 bits per entry, the alignment is 16 (records smaller than 16 bytes will waste some space).
