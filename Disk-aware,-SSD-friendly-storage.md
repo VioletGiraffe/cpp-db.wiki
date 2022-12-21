@@ -29,3 +29,6 @@ It is possible to reduce the index to storing just the PgN, omitting the page of
 
 At 4 byte alignment and 4K page, 10 bits is required to store PgO.
 At 8 bits per entry, the alignment is 16 (records smaller than 16 bytes will waste some space).
+* Compromise: 16 bites per slot for addressing down to single byte. Varlen records cannot have a very small size, so using 2 bytes per slot is acceptable.
+* Slots start from the first byte of the page and grow up, records are being added at the end of the page and grow inwards.
+* Slot has value 0 if it's empty. An empty slot is the last slot.
