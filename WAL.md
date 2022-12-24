@@ -17,13 +17,11 @@ Possible solutions:
 ## WAL storage format
 There is no need to checksum each entry, only the block needs a checksum.
 
-   -----------------------------------------------------------------------------------------------------------------
   |            Field                                |           Size              |        Offset from start        |
   |-------------------------------------------------|-----------------------------|---------------------------------|
   | Complete entry SIZE (2 bytes max for 4K blocks) | sizeof(EntrySizeType) bytes |                         0 bytes |
   | Operation ID                                    | 4 bytes                     |     sizeof(EntrySizeType) bytes |
   | Serialized operation DATA                       | var. length                 | sizeof(EntrySizeType) + 4 bytes |
-   -----------------------------------------------------------------------------------------------------------------
 
 Block format:
 
