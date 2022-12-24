@@ -46,3 +46,7 @@ If the file size is not a multiple of [blocksize] - assert and abort, this shoul
 1. Verify the block checksum. If it doesn't match, discard the block. **There should only be at most one faulting block** - the last one. And probably not even that.
 1. Track the list of all pending operations. Remove an op from the list when "operation complete" record for it is encountered.
 1. When the end of the log is reached, replay all the pending operations in the same order.
+
+## TODO:
+* Checkpoints
+* Trimming the log online
