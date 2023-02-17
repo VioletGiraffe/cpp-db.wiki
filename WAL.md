@@ -10,9 +10,7 @@ It would be possible to patch operation result back into its original log entry,
 TODO: does the WAL need to know if the transaction succeeded or failed?
 
 Problem: a single writer, or 2-3-4 writers, may never be able to fill up the block if they're waiting for one write to succeed before commencing the next.    
-Possible solutions:
-* Flush on timer even if the block is incomplete.
-* Support for transactions: if the client can make several modifying requests in one batch (transaction) that will either all succeed or all fail atomically, a single client can fill up the buffer faster. But it does not guarantee that a stall can never happen, so timeout is still needed.
+Solution: flush on timer even if the block is incomplete.
 
 ## WAL storage format
 There is no need to checksum each entry, only the block needs a checksum.
