@@ -1,4 +1,4 @@
-* Disk-aware: acknowledges that while files are byte-addressable, in reality there is a smallest unit of reading and writing, e. g. 4 KiB. A write across the block boundary may be torn.
+* Disk-aware: acknowledges that while disks are byte-addressable, in reality there is a smallest unit of reading and writing, e. g. 4 KiB. A write across the block boundary may be torn.
 * SSD-friendly: updating (writing out) less than the SSD block size creates write amplification.
 
 In practice, the DB block size should be equal to the FS cluster size, which should be equal to the disk block size.
